@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反应工程学习平台</title>
+<style>
+:root{--blue:#2563eb;--bg:#f4f7fb;--text:#172033;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#142c55,#2563eb);color:white;padding:30px 6%}
+header h1{margin:0 0 10px;font-size:28px}
+header p{margin:0;color:#dbeafe}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 6%;background:white;position:sticky;top:0;box-shadow:0 2px 8px #0001;z-index:2}
+nav button{border:0;background:#eef2ff;color:#334155;padding:10px 16px;border-radius:9px;cursor:pointer}
+nav button.active{background:var(--blue);color:white}
+main{max-width:1050px;margin:25px auto;padding:0 18px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 3px 14px #1720330b}
+h2{margin-top:0}h3{margin-bottom:8px}
+.muted{color:var(--muted);line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.chapter{border:1px solid #e2e8f0;border-radius:12px;padding:17px;cursor:pointer;background:white}
+.chapter:hover{border-color:var(--blue)}
+.tag{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 9px;border-radius:20px;font-size:12px}
+button.primary{background:var(--blue);color:white;border:0;padding:11px 17px;border-radius:9px;cursor:pointer}
+button.secondary{background:#e2e8f0;border:0;padding:10px 14px;border-radius:9px;cursor:pointer}
+input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;max-width:220px}
+.question{padding:16px 0;border-bottom:1px solid #e2e8f0}
+.question label{display:block;padding:8px;cursor:pointer}
+.result{margin-top:10px;font-weight:bold}
+.formula{background:#eff6ff;padding:14px;border-radius:9px;font-family:serif;overflow-wrap:anywhere}
+footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+.progress{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.progress div{height:100%;background:#2563eb;width:0}
+</style>
+</head>
+<body>
+<header>
+<h1>⚗️ 反应工程在线学习平台</h1>
+<p>从基础概念到反应器计算，一步一步学会反应工程</p>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">首页</button>
+<button onclick="show('course',this)">课程学习</button>
+<button onclick="show('quiz',this)">在线练习</button>
+<button onclick="show('formula',this)">公式工具</button>
+<button onclick="show('record',this)">学习记录</button>
+</nav>
+<main>
+<section id="home" class="panel active">
+<div class="card">
+<h2>欢迎来到反应工程课堂</h2>
+<p class="muted">本平台根据你提供的《反应工程习题库》整理第一版学习内容。建议先学习概念，再做题，最后复习错题。</p>
+<div class="grid">
+<div><span class="tag">课程</span><h3>分章节学习</h3><p class="muted">按知识主题逐步学习。</p></div>
+<div><span class="tag">练习</span><h3>即时判分</h3><p class="muted">提交答案后查看解析。</p></div>
+<div><span class="tag">工具</span><h3>转化率计算</h3><p class="muted">输入数据，快速计算。</p></div>
+</div>
+</div>
+<div class="card">
+<h2>学习进度</h2>
+<p>已完成练习题：<strong id="done">0</strong> 题</p>
+<div class="progress"><div id="bar"></div></div>
+<p class="muted">进度保存在当前浏览器中。</p>
+<button class="primary" onclick="show('course',document.querySelectorAll('nav button')[1])">开始学习</button>
+</div>
+<div class="card">
+<h2>推荐学习顺序</h2>
+<p>① 绪论 → ② 均相反应动力学 → ③ 非均相反应动力学 → ④ 流化床反应器 → ⑤ 气液相反应</p>
+</div>
+</section>
+
+<section id="course" class="panel">
+<div class="card">
+<h2>课程目录</h2>
+<p class="muted">点击章节查看知识点。章节名称依据习题库中可确认的内容整理。</p>
+<div class="grid">
+<div class="chapter" onclick="lesson(0)"><span class="tag">基础</span><h3>第一章 绪论</h3><p class="muted">反应工程研究对象、三传一反、操作方式、数学模型。</p></div>
+<div class="chapter" onclick="lesson(1)"><span class="tag">动力学</span><h3>第二章 均相反应动力学</h3><p class="muted">反应速率、转化率、反应级数、平行与连串反应。</p></div>
+<div class="chapter" onclick="lesson(2)"><span class="tag">催化</span><h3>非均相反应动力学</h3><p class="muted">催化剂、吸附、内扩散和外扩散。</p></div>
+<div class="chapter" onclick="lesson(3)"><span class="tag">反应器</span><h3>流化床反应器</h3><p class="muted">流态化、起始流化速度、鼓泡床和流化模型。</p></div>
+<div class="chapter" onclick="lesson(4)"><span class="tag">多相反应</span><h3>气液相反应</h3><p class="muted">双膜模型、溶质渗透模型、表面更新模型。</p></div>
+</div>
+</div>
+<div class="card" id="lessonBox">
+<h2>请选择一个章节</h2>
+<p class="muted">选择上方章节卡片，开始学习。</p>
+</div>
+</section>
+
+<section id="quiz" class="panel">
+<div class="card">
+<h2>基础知识练习</h2>
+<p class="muted">以下题目选自你上传的习题库。选择答案后点击提交。</p>
+<form id="quizForm">
+<div class="question">
+<p><b>1. “三传一反”中的“一反”是指什么？</b></p>
+<label><input type="radio" name="q1" value="A"> A. 化学反应</label>
+<label><input type="radio" name="q1" value="B"> B. 反应工程</label>
+<label><input type="radio" name="q1" value="C"> C. 反应热力学</label>
+<label><input type="radio" name="q1" value="D"> D. 反应动力学</label>
+<div id="r1" class="result"></div>
+</div>
+<div class="question">
+<p><b>2. 下列哪一项不属于“三传”？</b></p>
+<label><input type="radio" name="q2" value="A"> A. 能量传递</label>
+<label><input type="radio" name="q2" value="B"> B. 质量传递</label>
+<label><input type="radio" name="q2" value="C"> C. 热量传递</label>
+<label><input type="radio" name="q2" value="D"> D. 动量传递</label>
+<div id="r2" class="result"></div>
+</div>
+<div class="question">
+<p><b>3. 下列属于均相反应的是哪一项？</b></p>
+<label><input type="radio" name="q3" value="A"> A. 煤炭燃烧</label>
+<label><input type="radio" name="q3" value="B"> B. 氢气燃烧</label>
+<label><input type="radio" name="q3" value="C"> C. 离子交换</label>
+<label><input type="radio" name="q3" value="D"> D. 加氢裂解</label>
+<div id="r3" class="result"></div>
+</div>
+<div class="question">
+<p><b>4. 下列哪一项属于均相反应？</b></p>
+<label><input type="radio" name="q4" value="A"> A. 乙酸乙酯水解</label>
+<label><input type="radio" name="q4" value="B"> B. CuO 的还原</label>
+<label><input type="radio" name="q4" value="C"> C. 加氢脱硫</label>
+<label><input type="radio" name="q4" value="D"> D. 电石水解</label>
+<div id="r4" class="result"></div>
+</div>
+<div class="question">
+<p><b>5. 下列哪一项属于非均相反应？</b></p>
+<label><input type="radio" name="q5" value="A"> A. 乙酸乙酯水解</label>
+<label><input type="radio" name="q5" value="B"> B. 氢气燃烧</label>
+<label><input type="radio" name="q5" value="C"> C. HCl 与 NaOH 中和</label>
+<label><input type="radio" name="q5" value="D"> D. 催化裂解</label>
+<div id="r5" class="result"></div>
+</div>
+<button type="button" class="primary" onclick="grade()">提交答案</button>
+<button type="reset" class="secondary" onclick="clearResults()">重新作答</button>
+</form>
+<div id="score" class="result"></div>
+</div>
+</section>
+
+<section id="formula" class="panel">
+<div class="card">
+<h2>转化率计算器</h2>
+<p class="muted">根据反应物 A 的初始量和反应后剩余量计算转化率。</p>
+<div class="formula">Xₐ = (nₐ₀ − nₐ) / nₐ₀ × 100%</div>
+<p>初始量 nₐ₀：<input id="initial" type="number" step="any" placeholder="例如 100"></p>
+<p>剩余量 nₐ：<input id="remaining" type="number" step="any" placeholder="例如 40"></p>
+<button class="primary" onclick="calc()">计算转化率</button>
+<h3 id="calcResult"></h3>
+</div>
+<div class="card">
+<h2>重要概念</h2>
+<p><b>三传：</b>传质、传热、动量传递。</p>
+<p><b>反应动力学：</b>研究反应速率及其影响因素。</p>
+<p><b>均相反应：</b>参与反应的物质均处于同一相。</p>
+<p><b>多相反应：</b>同时存在两个或更多相态的反应系统所进行的反应过程。</p>
+</div>
+</section>
+
+<section id="record" class="panel">
+<div class="card">
+<h2>我的学习记录</h2>
+<p>已完成练习：<b id="recordDone">0</b> 题</p>
+<p>最近一次练习得分：<b id="lastScore">暂无</b></p>
+<button class="secondary" onclick="resetProgress()">清空本机学习记录</button>
+<p class="muted">记录只保存在当前浏览器和设备中，不会自动同步到其他设备。</p>
+</div>
+</section>
+</main>
+<footer>反应工程在线学习平台 · 学习资料依据用户提供的习题库整理</footer>
+
+<script>
+const lessons=[
+{
+title:"第一章 绪论",
+body:`<h3>1. 什么是化学反应工程？</h3>
+<p>习题库中的定义：化学反应工程是一门研究化学反应的工程问题的科学。</p>
+<h3>2. 三传一反</h3>
+<p>三传是传质、传热和动量传递；一反是反应动力学。</p>
+<h3>3. 操作方式</h3>
+<p>按操作方法分为分批式操作、连续式操作和半分批式操作。</p>
+<h3>4. 数学模型</h3>
+<p>数学模型用数学式表达各参数之间的关系。建立模型时需要进行物料、热量和动量衡算。</p>`
+},
+{
+title:"第二章 均相反应动力学",
+body:`<h3>1. 均相反应</h3>
+<p>参与反应的物质均处于同一相，这类反应称为均相反应。</p>
+<h3>2. 转化率</h3>
+<div class="formula">Xₐ = (nₐ₀ − nₐ) / nₐ₀</div>
+<p>表示反应物 A 已经反应掉的量占初始量的比例。</p>
+<h3>3. 反应级数</h3>
+<p>反应级数与速率方程中浓度项的指数有关。不能只根据化学计量方程直接判断反应级数。</p>
+<h3>4. 反应类型</h3>
+<p>习题库涉及平行反应、连串反应、主反应和副反应，以及目的产物的选择性和收率。</p>`
+},
+{
+title:"非均相反应动力学",
+body:`<h3>1. 工业催化剂的主要条件</h3>
+<p>习题库列出：活性好、选择性高、寿命长。</p>
+<h3>2. 吸附</h3>
+<p>物理吸附依靠范德华力；化学吸附依靠化学键力。物理吸附可以是多分子层，化学吸附通常是单分子层。</p>
+<h3>3. 内扩散与外扩散</h3>
+<p>测定真实反应速率前，需要排除内扩散和外扩散的影响。</p>
+<h3>4. 多孔催化剂中的扩散</h3>
+<p>孔径较大时，分子间碰撞造成的阻力占主导，称为分子扩散；微孔较小时，分子与孔壁碰撞可能成为主要阻力，称为努森扩散。</p>`
+},
+{
+title:"流化床反应器",
+body:`<h3>1. 流态化</h3>
+<p>流态化是固体粒子像流体一样进行流动的现象。</p>
+<h3>2. 起始流化速度</h3>
+<p>床层刚刚能够被流体托动时的流体空塔速度，称为起始流化速度。</p>
+<h3>3. 流化床类型与现象</h3>
+<p>习题库涉及散式流化床、鼓泡床、聚式流化床和节涌等内容。</p>
+<h3>4. 气泡两相模型</h3>
+<p>习题库涉及气泡相、乳相、气泡与乳相之间的交换，以及平推流和全混流假设。</p>`
+},
+{
+title:"气液相反应",
+body:`<h3>1. 多相反应过程</h3>
+<p>同时存在两个或更多相态的反应系统所进行的反应过程，称为多相反应过程。</p>
+<h3>2. 气液相间传质模型</h3>
+<p>习题库列出的模型包括按稳态扩散处理的双膜模型，以及按非稳态扩散处理的溶质渗透模型和表面更新模型。</p>
+<h3>3. 膜内转化系数</h3>
+<p>习题库涉及膜内转化系数 γ 与反应快慢及反应发生区域之间的关系。</p>`
+}
+];
+function show(id,btn){
+document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+if(btn)btn.classList.add('active');
+}
+function lesson(i){
+document.getElementById('lessonBox').innerHTML='<h2>'+lessons[i].title+'</h2>'+lessons[i].body;
+}
+const answers={q1:'D',q2:'A',q3:'B',q4:'A',q5:'D'};
+const explanations={
+q1:'习题库答案为 D，即反应动力学。',
+q2:'习题库答案为 A。三传分别是传质、传热和动量传递。',
+q3:'习题库答案为 B，氢气燃烧。',
+q4:'习题库答案为 A，乙酸乙酯水解。',
+q5:'习题库答案为 D，催化裂解。'
+};
+function grade(){
+let score=0,done=0;
+for(let q in answers){
+let selected=document.querySelector('input[name="'+q+'"]:checked');
+let box=document.getElementById('r'+q.slice(1));
+if(selected){
+done++;
+if(selected.value===answers[q]){
+score++;
+box.textContent='✓ 回答正确。'+explanations[q];
+box.style.color='#15803d';
+}else{
+box.textContent='✗ 回答错误。正确答案：'+answers[q]+'。'+explanations[q];
+box.style.color='#dc2626';
+}
+}else{
+box.textContent='尚未作答。正确答案：'+answers[q]+'。'+explanations[q];
+box.style.color='#b45309';
+}
+}
+document.getElementById('score').textContent='本次得分：'+score+'/5；已作答：'+done+'/5';
+let total=Number(localStorage.getItem('reactDone')||0)+done;
+localStorage.setItem('reactDone',total);
+localStorage.setItem('reactScore',score+'/5');
+updateProgress();
+}
+function clearResults(){
+document.querySelectorAll('.result').forEach(x=>x.textContent='');
+}
+function calc(){
+let a=Number(document.getElementById('initial').value);
+let b=Number(document.getElementById('remaining').value);
+let out=document.getElementById('calcResult');
+if(!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<0||b>a){
+out.textContent='请检查输入：初始量必须大于 0，剩余量应在 0 到初始量之间。';
+return;
+}
+out.textContent='转化率：'+((a-b)/a*100).toFixed(2)+'%';
+}
+function updateProgress(){
+let n=Number(localStorage.getItem('reactDone')||0);
+document.getElementById('done').textContent=n;
+document.getElementById('recordDone').textContent=n;
+document.getElementById('lastScore').textContent=localStorage.getItem('reactScore')||'暂无';
+document.getElementById('bar').style.width=Math.min(n/20*100,100)+'%';
+}
+function resetProgress(){
+localStorage.removeItem('reactDone');
+localStorage.removeItem('reactScore');
+updateProgress();
+}
+updateProgress();
+</script>
+</body>
+</html>
